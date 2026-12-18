@@ -1,15 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
   .jit-root{
-    --green:#007D43; --green-deep:#00602F; --forest:#06301F; --night:#041F15; --blue:#0084D6; --blue-deep:#0067A8;
-    --mint:#7BE0AC; --paper:#FFFFFF; --mist:#F2F7F4; --line:#DCE8E1; --line-dark:rgba(255,255,255,0.18);
-    --ink:#0E2219; --muted:#556B60; --shadow:0 24px 48px -24px rgba(6,48,31,0.35);
-    font-family:'Manrope',system-ui,sans-serif; background:var(--paper); color:var(--ink); line-height:1.65;
+    --green:#10532A; --green-deep:#093B24; --forest:#093B24; --night:#06281A; --blue:#E8AE2C; --blue-deep:#C8921B;
+    --mint:#F2C55C; --paper:#FFFFFF; --mist:#EFF6F1; --line:#DFE8E2; --line-dark:rgba(255,255,255,0.18);
+    --gold:#E8AE2C; --pine:#10532A; --clay:#093B24;
+    --ink:#172B22; --muted:#64748B; --shadow:0 24px 48px -24px rgba(9,59,36,0.35);
+    font-family:'Inter',system-ui,sans-serif; background:var(--paper); color:var(--ink); line-height:1.65;
   }
   .jit-root *{box-sizing:border-box;}
-  .jit-root h1,.jit-root h2,.jit-root h3,.jit-root h4{font-family:'Outfit',sans-serif;color:var(--forest);margin:0;font-weight:600;letter-spacing:-0.015em;line-height:1.18;}
+  .jit-root h1,.jit-root h2,.jit-root h3,.jit-root h4{font-family:'Manrope',sans-serif;color:var(--forest);margin:0;font-weight:600;letter-spacing:-0.015em;line-height:1.18;}
   :where(.jit-root) p{margin:0;} .jit-root a{color:inherit;text-decoration:none;}
   .jit-root a:focus-visible,.jit-root button:focus-visible{outline:3px solid var(--blue);outline-offset:3px;}
   .jit-wrap{max-width:1200px;margin:0 auto;padding:0 32px;}
@@ -21,19 +22,19 @@ const styles = `
   .jit-frame{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--forest),var(--green));}
   .jit-slant{clip-path:polygon(0 38px,100% 0,100% 100%,0 100%);}
 
-  nav.jit-nav{background:rgba(255,255,255,0.97);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:0 6px 20px -16px rgba(6,48,31,0.4);}
+  nav.jit-nav{background:rgba(255,255,255,0.97);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:0 6px 20px -16px rgba(9,59,36,0.4);}
   .jit-navrow{display:flex;align-items:center;justify-content:space-between;min-height:80px;padding-top:12px;padding-bottom:12px;gap:16px;}
   .jit-brand{display:flex;align-items:center;gap:12px;flex:none;}
   .jit-brand-logo{width:52px;height:52px;object-fit:contain;flex:none;}
   .jit-brand-text{line-height:1.2;}
-  .jit-brand-text .name{font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;color:var(--forest);}
+  .jit-brand-text .name{font-family:'Manrope',sans-serif;font-size:18px;font-weight:700;color:var(--forest);}
   .jit-brand-text .tag{font-size:12px;color:var(--green);font-weight:600;}
   .jit-navlinks{display:flex;align-items:center;gap:26px;flex:none;}
   .jit-navlinks a{font-size:14px;font-weight:600;padding:6px 0;white-space:nowrap;border-bottom:2px solid transparent;}
   .jit-navlinks a:hover{color:var(--green);border-bottom-color:var(--blue);}
-  .jit-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;font-size:14px;font-weight:700;line-height:1;border-radius:6px;border:1.5px solid transparent;cursor:pointer;font-family:'Manrope',sans-serif;white-space:nowrap;transition:background .18s ease,box-shadow .18s ease;}
+  .jit-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;font-size:14px;font-weight:700;line-height:1;border-radius:6px;border:1.5px solid transparent;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;transition:background .18s ease,box-shadow .18s ease;}
   .jit-root .jit-btn-gold{background:var(--green);color:#fff;}
-  .jit-btn-gold:hover{background:var(--green-deep);box-shadow:0 10px 22px -8px rgba(0,125,67,0.6);}
+  .jit-btn-gold:hover{background:var(--green-deep);box-shadow:0 10px 22px -8px rgba(16,83,42,0.6);}
   .jit-btn-outline{border-color:var(--green);color:var(--green);}
   .jit-btn-outline:hover{background:var(--mist);}
   .jit-root .jit-btn-ghost-light{border-color:rgba(255,255,255,0.6);color:#fff;}
@@ -43,7 +44,7 @@ const styles = `
   .jit-menu-toggle{display:none;background:none;border:none;cursor:pointer;color:var(--forest);}
   @media(max-width:1200px){.jit-navlinks{gap:18px;}.jit-navphone span{display:none;}}
   @media(max-width:1080px){.jit-navlinks{display:none;}.jit-menu-toggle{display:block;}}
-  .jit-mobile-menu{display:none;flex-direction:column;position:absolute;top:100%;left:0;right:0;z-index:51;border-top:1px solid var(--line);background:#fff;box-shadow:0 16px 24px rgba(6,48,31,0.14);}
+  .jit-mobile-menu{display:none;flex-direction:column;position:absolute;top:100%;left:0;right:0;z-index:51;border-top:1px solid var(--line);background:#fff;box-shadow:0 16px 24px rgba(9,59,36,0.14);}
   .jit-mobile-menu.open{display:flex;}
   .jit-mobile-menu a{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;}
 
@@ -59,7 +60,7 @@ const styles = `
   .jit-hero-stats{display:flex;margin-top:46px;border-top:1px solid var(--line-dark);padding-top:24px;}
   .jit-hero-stat{padding-right:34px;margin-right:34px;border-right:1px solid var(--line-dark);}
   .jit-hero-stat:last-child{border-right:none;margin-right:0;padding-right:0;}
-  .jit-hero-stat .num{font-family:'Outfit',sans-serif;font-size:34px;font-weight:600;line-height:1.1;}
+  .jit-hero-stat .num{font-family:'Manrope',sans-serif;font-size:34px;font-weight:600;line-height:1.1;}
   .jit-hero-stat .lbl{font-size:12.5px;color:#C3D8CD;margin-top:4px;}
   .jit-wave{display:block;position:absolute;left:0;bottom:-1px;width:100%;height:84px;}
   @media(max-width:940px){
@@ -86,7 +87,7 @@ const styles = `
   .jit-about-badge .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line);}
   .jit-about-badge .row:last-child{border-bottom:none;padding-bottom:0;}
   .jit-about-badge .k{font-size:12.5px;color:var(--muted);}
-  .jit-about-badge .v{font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:600;color:var(--forest);text-align:right;}
+  .jit-about-badge .v{font-family:'Manrope',sans-serif;font-size:14.5px;font-weight:600;color:var(--forest);text-align:right;}
   .jit-about-copy p{font-size:16px;margin-bottom:16px;color:var(--muted);}
   @media(max-width:900px){.jit-about-grid{grid-template-columns:1fr;gap:36px;}.jit-about-media .jit-frame{height:340px;}}
   @media(max-width:520px){.jit-about-badge{left:10px;right:10px;padding:14px;}}
@@ -120,7 +121,7 @@ const styles = `
   .jit-proj-card .loc svg{width:15px;height:15px;color:var(--blue);}
   .jit-proj-card .specs{display:flex;gap:24px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line);}
   .jit-proj-card .specs span{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px;}
-  .jit-proj-card .specs b{font-family:'Outfit',sans-serif;font-weight:600;color:var(--forest);font-size:15.5px;}
+  .jit-proj-card .specs b{font-family:'Manrope',sans-serif;font-weight:600;color:var(--forest);font-size:15.5px;}
   .jit-proj-card a.plink{margin-top:auto;display:block;text-align:center;padding:12px;border-radius:6px;border:1.5px solid var(--green);color:var(--green);font-size:13.5px;font-weight:700;}
   .jit-proj-card a.plink:hover{background:var(--green);color:#fff;}
 
@@ -132,7 +133,7 @@ const styles = `
   .jit-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;}
   .jit-step{border-top:3px solid var(--green);padding-top:20px;}
   .jit-step:last-child{border-top-color:var(--blue);}
-  .jit-step .idx{font-family:'Outfit',sans-serif;font-size:36px;font-weight:600;color:var(--mint);line-height:1;}
+  .jit-step .idx{font-family:'Manrope',sans-serif;font-size:36px;font-weight:600;color:var(--mint);line-height:1;}
   .jit-step h4{font-size:17px;margin-top:14px;}
   .jit-step p{color:#B7CFC3;font-size:13.5px;margin-top:8px;}
   @media(max-width:940px){.jit-steps{grid-template-columns:1fr 1fr;}}
@@ -154,13 +155,13 @@ const styles = `
   .jit-root .jit-partner h2{color:#fff;font-size:clamp(1.8rem,3.2vw,2.5rem);max-width:18ch;}
   .jit-partner p{color:#DCEDE4;margin-top:16px;font-size:16px;max-width:52ch;}
   .jit-partner-role{display:flex;justify-content:space-between;gap:18px;padding:20px 22px;margin-bottom:12px;background:rgba(255,255,255,0.09);border:1px solid var(--line-dark);border-radius:10px;font-size:13.5px;}
-  .jit-partner-role b{font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;}
+  .jit-partner-role b{font-family:'Manrope',sans-serif;font-weight:600;font-size:16px;}
 
   .jit-testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
   @media(max-width:900px){.jit-testi-grid{grid-template-columns:1fr;}}
   .jit-testi{background:var(--mist);border-radius:12px;padding:28px;display:flex;flex-direction:column;}
   .jit-testi-quote{margin-bottom:14px;}
-  .jit-testi .quote{font-family:'Outfit',sans-serif;font-size:18px;color:var(--forest);line-height:1.5;}
+  .jit-testi .quote{font-family:'Manrope',sans-serif;font-size:18px;color:var(--forest);line-height:1.5;}
   .jit-testi .who{margin-top:auto;padding-top:18px;font-size:13px;color:var(--muted);}
 
   .jit-contact{background:var(--mist);}
@@ -178,8 +179,8 @@ const styles = `
   .jit-form .hint{font-size:14px;color:var(--muted);margin-bottom:22px;}
   .jit-field{margin-bottom:16px;}
   .jit-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;}
-  .jit-field input,.jit-field select{width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--mist);font-size:14px;color:var(--ink);border-radius:6px;font-family:'Manrope',sans-serif;}
-  .jit-field input:focus,.jit-field select:focus{outline:3px solid rgba(0,132,214,0.25);border-color:var(--blue);background:#fff;}
+  .jit-field input,.jit-field select{width:100%;padding:13px 14px;border:1px solid var(--line);background:var(--mist);font-size:14px;color:var(--ink);border-radius:6px;font-family:'Inter',sans-serif;}
+  .jit-field input:focus,.jit-field select:focus{outline:3px solid rgba(232,174,44,0.25);border-color:var(--blue);background:#fff;}
   .jit-form .jit-btn{width:100%;margin-top:6px;padding:15px;}
   .jit-form-note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center;}
 
@@ -187,10 +188,10 @@ const styles = `
   .jit-foot-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:32px;padding-top:56px;padding-bottom:40px;}
   @media(max-width:800px){.jit-foot-grid{grid-template-columns:1fr 1fr;}}
   @media(max-width:520px){.jit-foot-grid{grid-template-columns:1fr;}}
-  .jit-footer h5{color:#fff;font-family:'Outfit',sans-serif;font-size:15px;margin:0 0 14px;font-weight:600;}
+  .jit-footer h5{color:#fff;font-family:'Manrope',sans-serif;font-size:15px;margin:0 0 14px;font-weight:600;}
   .jit-footer-brand{display:flex;align-items:flex-start;gap:14px;}
   .jit-footer-logo{width:66px;height:66px;object-fit:contain;flex:none;}
-  .jit-footer .fname{font-family:'Outfit',sans-serif;color:#fff;font-size:18px;font-weight:600;margin-bottom:8px;}
+  .jit-footer .fname{font-family:'Manrope',sans-serif;color:#fff;font-size:18px;font-weight:600;margin-bottom:8px;}
   .jit-footer p.desc{font-size:13px;color:#93AD9F;max-width:34ch;}
   .jit-footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13.5px;}
   .jit-footer ul a:hover{color:var(--mint);}
@@ -206,6 +207,398 @@ const styles = `
     .jit-navcta{gap:6px;}
     .jit-navcta .jit-btn{padding:9px 12px;font-size:13px;}
     .jit-navcta .jit-btn-gold,.jit-navphone{display:none;}
+  }
+
+  /* ===== Jigyasa brand layer: green and gold, matched to the logo ===== */
+  .jit-root{
+    --brand-green:#10532A; --brand-green-dark:#093B24; --brand-gold:#E8AE2C; --brand-gold-deep:#C8921B;
+    --brand-bg-green:#EFF6F1; --brand-bg-off:#F8F9FB;
+    --radius-sm:6px; --radius:10px; --radius-lg:14px;
+    --shadow-sm:0 1px 2px rgba(16,83,42,.06),0 2px 8px -4px rgba(16,83,42,.10);
+    font-family:'Inter',system-ui,sans-serif; letter-spacing:-0.003em;
+  }
+  .jit-root h1,.jit-root h2,.jit-root h3,.jit-root h4{font-family:'Manrope',sans-serif;font-weight:700;letter-spacing:-0.02em;}
+  .jit-root ::selection{background:rgba(232,174,44,.35);}
+
+  /* Header */
+  nav.jit-nav{background:rgba(255,255,255,0.96);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);}
+  .jit-brand-logo{width:auto;height:54px;}
+  .jit-brand-text .name{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-0.01em;color:var(--brand-green-dark);}
+  .jit-brand-text .tag{color:var(--brand-gold-deep);font-weight:700;letter-spacing:.02em;}
+  .jit-navlinks a{color:var(--ink);font-weight:600;}
+  .jit-navlinks a:hover{color:var(--brand-green);border-bottom-color:var(--brand-gold);}
+  .jit-navphone{color:var(--brand-green-dark);}
+  .jit-navphone svg{color:var(--brand-gold-deep);}
+
+  /* Buttons: gold for primary actions */
+  .jit-btn{font-family:'Inter',sans-serif;border-radius:var(--radius-sm);letter-spacing:.005em;transition:background .18s ease,box-shadow .18s ease,transform .18s ease,color .18s ease;}
+  .jit-btn:hover{transform:translateY(-1px);}
+  .jit-root .jit-btn-gold{background:var(--brand-gold);color:var(--brand-green-dark);box-shadow:0 1px 0 rgba(0,0,0,.06);}
+  .jit-root .jit-btn-gold:hover{background:#F0BC45;box-shadow:0 12px 24px -10px rgba(200,146,27,.65);}
+  .jit-btn-outline{border-color:var(--brand-green);color:var(--brand-green);}
+  .jit-btn-outline:hover{background:var(--brand-green);color:#fff;}
+  .jit-root .jit-btn-ghost-light:hover{background:rgba(255,255,255,0.12);border-color:#fff;}
+
+  /* Hero */
+  .jit-hero::before{background:linear-gradient(90deg,rgba(6,36,20,0.95) 0%,rgba(6,36,20,0.84) 38%,rgba(6,36,20,0.32) 68%,rgba(6,36,20,0.06) 100%);}
+  .jit-hero-kicker{display:inline-flex;align-items:center;gap:10px;color:var(--brand-gold);}
+  .jit-hero-kicker::before{content:"";width:28px;height:2px;background:var(--brand-gold);}
+  .jit-hero h1 em{color:var(--brand-gold);}
+  .jit-hero-stat .num{font-family:'Manrope',sans-serif;font-weight:800;color:#fff;}
+  .jit-hero-stat .lbl{color:#C9DACF;}
+
+  /* Section headings */
+  .jit-section-head .kicker{color:var(--brand-gold-deep);}
+  .jit-section-head .kicker::before{background:var(--brand-gold);}
+  .jit-section-head h2{color:var(--brand-green-dark);}
+  .jit-about,.jit-projects,.jit-contact{background:var(--brand-bg-green);}
+
+  /* About */
+  .jit-about-media .jit-frame{border-radius:var(--radius);}
+  .jit-about-badge{border-top-color:var(--brand-gold);border-radius:var(--radius);}
+  .jit-about-badge .v{font-family:'Manrope',sans-serif;font-weight:700;color:var(--brand-green-dark);}
+
+  /* Gallery and amenities */
+  .jit-gallery .jit-frame{border-radius:var(--radius);}
+  .jit-gallery .jit-frame.jit-slant{border-radius:0 0 var(--radius) var(--radius);}
+  .jit-gallery .jit-photo{transition:transform .6s ease;}
+  .jit-gallery .jit-frame:hover .jit-photo{transform:scale(1.04);}
+  .jit-amen{border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:border-color .2s ease,box-shadow .2s ease;}
+  .jit-amen:hover{border-color:rgba(232,174,44,.6);box-shadow:0 14px 30px -18px rgba(16,83,42,.35);}
+  .jit-amen-badge{background:var(--brand-bg-green);color:var(--brand-green);border:1px solid rgba(16,83,42,.10);}
+  .jit-amen h4{color:var(--brand-green-dark);}
+
+  /* Project cards */
+  .jit-proj-card{border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:box-shadow .2s ease,transform .2s ease;}
+  .jit-proj-card:hover{transform:translateY(-3px);box-shadow:0 24px 44px -24px rgba(9,59,36,.45);}
+  .jit-proj-card .status{border-radius:999px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.18);}
+  .jit-proj-card .status[style*="--gold"]{color:var(--brand-green-dark);}
+  .jit-proj-card .loc svg{color:var(--brand-gold-deep);}
+  .jit-proj-card .specs b{font-family:'Manrope',sans-serif;font-weight:800;color:var(--brand-green-dark);}
+  .jit-proj-card a.plink{border-color:var(--brand-green);color:var(--brand-green);border-radius:var(--radius-sm);}
+  .jit-proj-card a.plink:hover{background:var(--brand-green);color:#fff;}
+
+  /* Process */
+  .jit-process{background:linear-gradient(160deg,var(--brand-green-dark),#06281A);}
+  .jit-process .jit-section-head .kicker{color:var(--brand-gold);}
+  .jit-process .kicker::before{background:var(--brand-gold);}
+  .jit-step{border-top-color:rgba(255,255,255,.22);}
+  .jit-step:last-child{border-top-color:var(--brand-gold);}
+  .jit-step .idx{font-family:'Manrope',sans-serif;font-weight:800;color:var(--brand-gold);}
+
+  /* Why us */
+  .jit-why-media{border-radius:var(--radius);}
+  .jit-why-row .ico{background:var(--brand-green);color:var(--brand-gold);border-radius:var(--radius-sm);}
+  .jit-why-row h4{color:var(--brand-green-dark);}
+
+  /* Partner */
+  .jit-partner::before{background:linear-gradient(100deg,rgba(9,59,36,0.97),rgba(6,36,20,0.9));}
+  .jit-partner-role{border-radius:var(--radius);border-left:3px solid var(--brand-gold);}
+  .jit-partner-role b{font-family:'Manrope',sans-serif;font-weight:700;}
+
+  /* Testimonials */
+  .jit-testi{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+  .jit-testi .quote{font-family:'Manrope',sans-serif;font-weight:600;color:var(--brand-green-dark);}
+
+  /* Contact and enquiry form */
+  .jit-info-row .ico{color:var(--brand-gold-deep);}
+  .jit-info-row .v{color:var(--brand-green-dark);}
+  .jit-map-frame{border-radius:var(--radius);}
+  .jit-form{border-top:4px solid var(--brand-gold);border-radius:var(--radius-lg);}
+  .jit-form h3{color:var(--brand-green-dark);}
+  .jit-field label{color:var(--brand-green-dark);}
+  .jit-field input,.jit-field select{font-family:'Inter',sans-serif;background:var(--brand-bg-off);border-radius:var(--radius-sm);}
+  .jit-field input:focus,.jit-field select:focus{outline:3px solid rgba(232,174,44,0.28);border-color:var(--brand-gold-deep);background:#fff;}
+
+  /* Footer: the logo sits on a white tile so its green stays visible */
+  footer.jit-footer{background:#06281A;border-top:4px solid var(--brand-gold);}
+  .jit-footer-logo{width:auto;height:84px;padding:10px 14px;background:#fff;border-radius:var(--radius);}
+  .jit-footer h5{font-family:'Manrope',sans-serif;font-weight:700;color:var(--brand-gold);letter-spacing:.02em;}
+  .jit-footer .fname{font-family:'Manrope',sans-serif;font-weight:800;}
+  .jit-footer ul a:hover{color:var(--brand-gold);}
+
+  /* Clearer photos: tint only behind the text, photo stays bright elsewhere */
+  .jit-hero::before{background:linear-gradient(90deg,rgba(6,36,20,0.66) 0%,rgba(6,36,20,0.42) 32%,rgba(6,36,20,0.08) 56%,rgba(6,36,20,0) 70%);}
+  .jit-hero h1,.jit-hero p,.jit-hero-kicker,.jit-hero-stat .num,.jit-hero-stat .lbl{text-shadow:0 2px 16px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);}
+  .jit-hero-stat .lbl{color:#E6EFE9;}
+  .jit-partner::before{background:linear-gradient(100deg,rgba(9,59,36,0.84) 0%,rgba(9,59,36,0.6) 40%,rgba(9,59,36,0.12) 100%);}
+  .jit-partner h2,.jit-partner p{text-shadow:0 2px 14px rgba(0,0,0,.4);}
+  .jit-partner-role{background:rgba(6,40,26,0.8);}
+  @media(max-width:640px){
+    .jit-hero::before{background:linear-gradient(180deg,rgba(6,36,20,0.52),rgba(6,36,20,0.4) 60%,rgba(6,36,20,0.55));}
+    .jit-hero-kicker::before{display:none;}
+    .jit-brand-logo{width:auto;height:44px;}
+    .jit-footer-logo{height:70px;}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .jit-btn:hover,.jit-proj-card:hover{transform:none;}
+    .jit-gallery .jit-frame:hover .jit-photo{transform:none;}
+  }
+
+  /* ===== Cinematic layer (public website only, scoped to .jit-root) ===== */
+  .jit-root{--ivory:#FAF7F0;--ivory-2:#F3EEE2;--champagne:#C9A35B;--charcoal:#1E2A24;--ease-lux:cubic-bezier(.2,.65,.25,1);--serif:'Cormorant Garamond','Playfair Display',Georgia,serif;}
+  .jit-root h1,.jit-root .jit-section-head h2,.jit-root .jit-partner h2,.jit-root .jit-proj-title h3,.jit-root .jit-foot-cta h3{font-family:var(--serif);font-weight:600;letter-spacing:-0.01em;}
+  .jit-root .jit-section-head h2{font-size:clamp(2.1rem,4vw,3.25rem);line-height:1.06;}
+  .jit-root .jit-partner h2{font-size:clamp(2.1rem,3.8vw,3.1rem);line-height:1.06;}
+  .jit-section-head .kicker{font-size:11.5px;letter-spacing:.16em;color:var(--champagne);}
+  .jit-section-head .kicker::before{width:28px;height:1px;clip-path:none;background:var(--champagne);}
+  .jit-head-split{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:end;}
+  .jit-head-split p{margin-top:0;justify-self:end;}
+  @media(max-width:900px){.jit-head-split{grid-template-columns:1fr;gap:12px;}.jit-head-split p{justify-self:start;}}
+  .jit-about,.jit-contact{background:var(--ivory);}
+  .jit-projects{background:var(--ivory-2);}
+  .jit-amenities,.jit-why,.jit-testimonials{background:#fff;}
+  .jit-section{padding:120px 0;}
+  @media(max-width:900px){.jit-section{padding:84px 0;}}
+  @media(max-width:640px){.jit-section{padding:64px 0;}}
+
+  /* Scroll reveals */
+  .jit-root [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease-lux),transform 1s var(--ease-lux);transition-delay:var(--d,0s);}
+  .jit-root [data-reveal].is-in{opacity:1;transform:none;}
+  .jit-root [data-reveal="mask"]{position:relative;opacity:1;transform:none;}
+  .jit-root [data-reveal="mask"]::after{content:"";position:absolute;inset:-2px;z-index:4;pointer-events:none;background:var(--mask-bg,#fff);transform-origin:bottom;transform:scaleY(1);transition:transform 1.3s cubic-bezier(.7,0,.2,1);transition-delay:var(--d,0s);}
+  .jit-root [data-reveal="mask"].is-in::after{transform:scaleY(0);}
+  .jit-about,.jit-contact{--mask-bg:var(--ivory);}
+  .jit-projects{--mask-bg:var(--ivory-2);}
+  .jit-root [data-reveal="mask"] .jit-photo{transform:scale(1.18);transition:transform 1.8s var(--ease-lux);}
+  .jit-root [data-reveal="mask"].is-in .jit-photo{transform:scale(1);}
+  .jit-root [data-reveal="line"]{opacity:1;transform:none;}
+  .jit-root [data-parallax]{will-change:transform;transition:none !important;}
+  .jit-mask{height:100%;}
+
+  /* Header: transparent over the hero, solid once scrolled */
+  nav.jit-nav{position:fixed;top:0;left:0;right:0;transition:background .45s ease,box-shadow .45s ease,border-color .45s ease,backdrop-filter .45s ease;}
+  nav.jit-nav.is-top{background:transparent;border-bottom-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  nav.jit-nav.is-top .jit-brand-text .name,nav.jit-nav.is-top .jit-navlinks a,nav.jit-nav.is-top .jit-navphone,nav.jit-nav.is-top .jit-menu-toggle{color:#fff;}
+  nav.jit-nav.is-top .jit-navphone svg{color:var(--brand-gold);}
+  nav.jit-nav.is-top .jit-brand-text .name,nav.jit-nav.is-top .jit-navlinks a{text-shadow:0 1px 10px rgba(0,0,0,.35);}
+  nav.jit-nav.is-top .jit-btn-outline{border-color:rgba(255,255,255,.7);color:#fff;}
+  nav.jit-nav.is-top .jit-btn-outline:hover{background:rgba(255,255,255,.12);color:#fff;}
+  .jit-navrow{transition:min-height .45s ease;}
+  nav.jit-nav.is-solid .jit-navrow{min-height:70px;}
+  .jit-brand-logo{height:52px;padding:4px 7px;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.12);box-sizing:border-box;}
+  .jit-navlinks a{position:relative;border-bottom:0;font-size:13.5px;letter-spacing:.01em;}
+  .jit-navlinks a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brand-gold);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-lux);}
+  .jit-navlinks a:hover::after,.jit-navlinks a.is-active::after{transform:scaleX(1);}
+  .jit-navlinks a.is-active{color:var(--brand-green);}
+  nav.jit-nav.is-top .jit-navlinks a.is-active{color:#fff;}
+  .jit-mobile-menu a{transition:padding-left .25s ease,color .25s ease;}
+  .jit-mobile-menu a:hover{padding-left:6px;color:var(--brand-green);}
+  .jit-mobile-menu.open{animation:menuDrop .3s var(--ease-lux);}
+  @keyframes menuDrop{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+
+  /* Buttons */
+  .jit-btn{position:relative;overflow:hidden;letter-spacing:.02em;}
+  .jit-root .jit-btn-gold::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;}
+  .jit-root .jit-btn-gold:hover::after{transform:translateX(120%);}
+
+  /* Cinematic hero slideshow */
+  .jit-root .jit-hero{background:var(--night);min-height:max(640px,min(100svh,980px));display:flex;flex-direction:column;}
+  .jit-hero::before{display:none;}
+  .jit-hero-slides{position:absolute;inset:0;overflow:hidden;}
+  .jit-hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;}
+  .jit-hero-slide.is-prev{opacity:1;z-index:1;}
+  .jit-hero-slide.is-active{opacity:1;z-index:2;}
+  .jit-hero-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;}
+  .jit-hero-slide.is-active img,.jit-hero-slide.is-prev img{animation:kenBurnsIn 9s ease-out forwards;}
+  .jit-hero-slide.kb-1.is-active img,.jit-hero-slide.kb-1.is-prev img{animation-name:kenBurnsOut;}
+  @keyframes kenBurnsIn{from{transform:scale(1.02) translate3d(0,0,0);}to{transform:scale(1.13) translate3d(-1.2%,-1%,0);}}
+  @keyframes kenBurnsOut{from{transform:scale(1.14) translate3d(1%,1%,0);}to{transform:scale(1.03) translate3d(0,0,0);}}
+  .jit-hero.is-paused .jit-hero-slide img{animation-play-state:paused;}
+  .jit-hero-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(6,36,20,.62) 0%,rgba(6,36,20,.4) 32%,rgba(6,36,20,.06) 58%,rgba(6,36,20,0) 72%),linear-gradient(180deg,rgba(6,36,20,.45) 0%,rgba(6,36,20,0) 22%,rgba(6,36,20,0) 70%,rgba(6,36,20,.55) 100%);}
+  .jit-hero-grid{position:relative;z-index:4;flex:1;padding-top:128px;padding-bottom:112px;min-height:0;}
+  .jit-hero-grid>div{max-width:640px;}
+  .jit-root .jit-hero h1.jit-hero-title{font-size:clamp(2.9rem,6.4vw,5.6rem);line-height:.98;max-width:15ch;font-weight:600;}
+  .jit-hero h1 em{font-style:italic;font-weight:500;color:var(--brand-gold);}
+  .jit-hero-kicker{letter-spacing:.18em;font-size:11.5px;}
+  .jit-hero-sub{font-size:17.5px;color:#F1F5F2;max-width:48ch;}
+  .jit-hero-stats{margin-top:38px;padding-top:20px;}
+  .jit-hero-stat .num{font-family:var(--serif);font-size:42px;font-weight:600;letter-spacing:0;}
+  .jit-hero-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 0 26px;}
+  .jit-hero-bar-row{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.22);padding-top:18px;}
+  .jit-hero-caption{min-height:20px;color:#fff;font-size:12.5px;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,0,0,.5);overflow:hidden;}
+  .jit-hero-caption em{font-style:normal;color:rgba(255,255,255,.72);}
+  .jit-caption-in{display:inline-block;animation:captionIn .9s var(--ease-lux) both;}
+  @keyframes captionIn{from{opacity:0;transform:translateY(100%);}to{opacity:1;transform:none;}}
+  .jit-hero-controls{display:flex;align-items:center;gap:10px;}
+  .jit-hero-count{font-family:var(--serif);font-size:20px;color:#fff;margin-right:6px;font-weight:600;}
+  .jit-hero-count i{font-style:normal;opacity:.5;margin:0 4px;}
+  .jit-hero-dots{display:flex;gap:6px;margin-right:6px;}
+  .jit-hero-dot{position:relative;width:42px;height:22px;padding:0;border:0;background:none;cursor:pointer;}
+  .jit-hero-dot::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:rgba(255,255,255,.35);}
+  .jit-hero-dot span{position:absolute;left:0;top:10px;height:2px;width:0;background:var(--brand-gold);}
+  .jit-hero-dot.is-done span{width:100%;background:rgba(255,255,255,.85);}
+  .jit-hero-dot.is-active span{animation:heroProgress linear forwards;}
+  .jit-hero.is-paused .jit-hero-dot.is-active span{animation-play-state:paused;}
+  @keyframes heroProgress{from{width:0;}to{width:100%;}}
+  .jit-hero-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(6,36,20,.25);color:#fff;cursor:pointer;transition:background .25s ease,border-color .25s ease,transform .25s ease;}
+  .jit-hero-btn:hover{background:var(--brand-gold);border-color:var(--brand-gold);color:var(--brand-green-dark);}
+  .jit-hero-btn:focus-visible,.jit-hero-dot:focus-visible{outline:2px solid var(--brand-gold);outline-offset:3px;}
+  @media(max-width:940px){
+    .jit-root .jit-hero{min-height:0;}
+    .jit-hero-shade{background:linear-gradient(180deg,rgba(6,36,20,.6) 0%,rgba(6,36,20,.42) 50%,rgba(6,36,20,.68) 100%);}
+    .jit-hero-grid{padding-top:128px;padding-bottom:120px;}
+  }
+  @media(max-width:640px){
+    .jit-hero-bar{padding-bottom:18px;}
+    .jit-hero-caption{display:none;}
+    .jit-hero-bar-row{justify-content:center;}
+    .jit-hero-dot{width:28px;}
+    .jit-hero-count{display:none;}
+    .jit-hero-stat .num{font-size:32px;}
+    .jit-brand-logo{height:46px;}
+  }
+
+  /* About */
+  .jit-about-media .jit-frame{height:500px;}
+  .jit-about-badge{border-top:0;border-left:3px solid var(--brand-gold);border-radius:4px;}
+  .jit-about-copy p{font-size:16.5px;line-height:1.75;}
+  @media(max-width:900px){.jit-about-media .jit-frame{height:360px;}}
+
+  /* Gallery: mosaic that opens full screen */
+  .jit-gallery{height:420px;gap:16px;}
+  .jit-gallery>.jit-mask{min-height:0;}
+  .jit-gallery-item{display:block;width:100%;height:100%;padding:0;border:0;cursor:zoom-in;border-radius:6px;}
+  .jit-gallery .jit-frame.jit-slant{border-radius:0 0 6px 6px;}
+  .jit-gallery .jit-frame:hover .jit-photo{transform:scale(1.06);}
+  .jit-root [data-reveal="mask"].is-in .jit-gallery-item:hover .jit-photo{transform:scale(1.06);transition-duration:1.2s;}
+  .jit-gallery-cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:40px 18px 16px;color:#fff;font-size:13.5px;font-weight:600;text-align:left;background:linear-gradient(180deg,transparent,rgba(6,36,20,.6));opacity:.92;transition:opacity .3s ease;}
+  .jit-gallery-item:hover .jit-gallery-cap{opacity:1;}
+  .jit-gallery-cap svg{flex:none;transition:transform .35s var(--ease-lux);}
+  .jit-gallery-item:hover .jit-gallery-cap svg{transform:scale(1.15);}
+  .jit-gallery-item:focus-visible{outline:3px solid var(--brand-gold);outline-offset:3px;}
+  @media(max-width:700px){
+    .jit-gallery{grid-template-columns:1fr 1fr;grid-template-rows:240px 160px;height:auto;}
+    .jit-gallery .jit-frame:first-child{grid-column:auto;}
+    .jit-gallery>.jit-mask:first-child{grid-column:1/-1;}
+    .jit-gallery-cap{font-size:12px;padding:28px 12px 10px;}
+  }
+  .jit-amen{border-radius:6px;transition:border-color .3s ease,box-shadow .3s ease,transform .3s var(--ease-lux);}
+  .jit-amen:hover{transform:translateY(-3px);}
+
+  /* Projects: editorial rows */
+  .jit-projects-list{display:flex;flex-direction:column;gap:88px;}
+  .jit-proj-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:64px;align-items:center;}
+  .jit-proj-row.is-flip{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);}
+  .jit-proj-row.is-flip>.jit-mask{order:2;}
+  .jit-proj-media{display:block;width:100%;height:460px;padding:0;border:0;border-radius:6px;cursor:zoom-in;}
+  .jit-proj-media .jit-photo{transition:transform 1.2s var(--ease-lux);}
+  .jit-root [data-reveal="mask"].is-in .jit-proj-media:hover .jit-photo{transform:scale(1.05);}
+  .jit-proj-media .status{position:absolute;left:18px;top:18px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#fff;padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+  .jit-proj-media .status[style*="#E8AE2C"]{color:var(--brand-green-dark);}
+  .jit-proj-media .jit-proj-note{right:14px;bottom:12px;}
+  .jit-proj-expand{position:absolute;right:14px;top:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);color:var(--brand-green-dark);opacity:0;transform:scale(.85);transition:opacity .3s ease,transform .3s var(--ease-lux);}
+  .jit-proj-media:hover .jit-proj-expand,.jit-proj-media:focus-visible .jit-proj-expand{opacity:1;transform:none;}
+  .jit-proj-media:focus-visible{outline:3px solid var(--brand-gold);outline-offset:3px;}
+  .jit-proj-body{display:flex;flex-direction:column;gap:14px;}
+  .jit-proj-idx{font-family:var(--serif);font-size:56px;line-height:1;color:var(--champagne);font-weight:600;}
+  .jit-proj-idx span{font-size:18px;color:var(--muted);margin-left:8px;}
+  .jit-proj-title{align-items:center;}
+  .jit-root .jit-proj-title h3{font-size:clamp(2rem,3vw,2.6rem);color:var(--brand-green-dark);line-height:1.05;}
+  .jit-proj-body .loc{display:flex;align-items:center;gap:7px;font-size:14.5px;color:var(--muted);}
+  .jit-proj-body .loc svg{width:16px;height:16px;color:var(--brand-gold-deep);}
+  .jit-proj-specs{display:grid;grid-template-columns:1fr 1fr;margin:8px 0 6px;border-top:1px solid var(--line);}
+  .jit-proj-specs>div{padding:16px 0;border-bottom:1px solid var(--line);}
+  .jit-proj-specs>div:nth-child(odd){padding-right:16px;}
+  .jit-proj-specs dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .jit-proj-specs dd{margin:0;font-family:'Manrope',sans-serif;font-weight:800;font-size:17px;color:var(--brand-green-dark);}
+  .jit-proj-body a.plink{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border:1.5px solid var(--brand-green);border-radius:4px;color:var(--brand-green);font-size:13.5px;font-weight:700;letter-spacing:.02em;transition:background .3s ease,color .3s ease,gap .3s ease;}
+  .jit-proj-body a.plink:hover{background:var(--brand-green);color:#fff;gap:16px;}
+  @media(max-width:900px){
+    .jit-projects-list{gap:56px;}
+    .jit-proj-row,.jit-proj-row.is-flip{grid-template-columns:1fr;gap:26px;}
+    .jit-proj-row.is-flip>.jit-mask{order:0;}
+    .jit-proj-media{height:320px;}
+    .jit-proj-idx{font-size:42px;}
+  }
+  @media(max-width:520px){.jit-proj-media{height:250px;}.jit-proj-specs{grid-template-columns:1fr;}.jit-proj-specs>div:nth-child(odd){padding-right:0;}}
+
+  /* Process: timeline that draws in */
+  .jit-steps{position:relative;padding-top:4px;}
+  .jit-steps::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.18);}
+  .jit-steps::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--brand-gold);transform:scaleX(0);transform-origin:left;transition:transform 2s var(--ease-lux) .2s;}
+  .jit-steps.is-in::after{transform:scaleX(1);}
+  .jit-root .jit-step{border-top:0;padding-top:30px;position:relative;}
+  .jit-step::before{content:"";position:absolute;left:0;top:-5px;width:11px;height:11px;border-radius:50%;background:var(--brand-gold);box-shadow:0 0 0 5px rgba(232,174,44,.18);}
+  .jit-step .idx{font-family:var(--serif);font-size:48px;}
+  @media(max-width:940px){.jit-steps::before,.jit-steps::after{display:none;}.jit-root .jit-step{border-top:1px solid rgba(255,255,255,.2);padding-top:22px;}.jit-step::before{top:-6px;}}
+
+  /* Why us */
+  .jit-why-media{height:460px;}
+  .jit-why-row{transition:background .3s ease;}
+  .jit-why-row .ico{transition:transform .35s var(--ease-lux);}
+  .jit-why-row:hover .ico{transform:translateY(-3px);}
+  @media(max-width:900px){.jit-why-media{height:300px;}}
+
+  /* Testimonials: one quote at a time */
+  .jit-testi-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center;}
+  .jit-testi-stage{position:relative;padding:48px 52px 34px;background:var(--ivory);border-left:3px solid var(--brand-gold);}
+  .jit-testi-stage .jit-testi-quote{color:var(--champagne);margin-bottom:10px;}
+  .jit-testi-track{display:grid;}
+  .jit-testi-slide{grid-area:1/1;margin:0;opacity:0;transform:translateX(24px);transition:opacity .8s var(--ease-lux),transform .8s var(--ease-lux);pointer-events:none;}
+  .jit-testi-slide.is-active{opacity:1;transform:none;pointer-events:auto;}
+  .jit-testi-slide .quote{margin:0;font-family:var(--serif);font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1.22;font-weight:500;color:var(--brand-green-dark);}
+  .jit-testi-slide .who{margin-top:22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+  .jit-testi-nav{display:flex;align-items:center;gap:14px;margin-top:30px;}
+  .jit-testi-nav>button{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--brand-green-dark);cursor:pointer;transition:background .25s ease,border-color .25s ease;}
+  .jit-testi-nav>button:hover{background:var(--brand-green);border-color:var(--brand-green);color:#fff;}
+  .jit-testi-dots{display:flex;gap:8px;}
+  .jit-testi-dots button{width:22px;height:3px;padding:0;border:0;background:var(--line);cursor:pointer;transition:width .3s ease,background .3s ease;}
+  .jit-testi-dots button.is-active{width:40px;background:var(--brand-gold);}
+  @media(max-width:900px){.jit-testi-layout{grid-template-columns:1fr;gap:24px;}.jit-testi-stage{padding:34px 26px 26px;}}
+
+  /* Contact */
+  .jit-form{border-top:0;border-radius:6px;box-shadow:0 30px 60px -30px rgba(9,59,36,.35);}
+  .jit-form::before{content:"";display:block;height:3px;margin:-34px -34px 30px;background:linear-gradient(90deg,var(--brand-gold),var(--champagne));border-radius:6px 6px 0 0;}
+  @media(max-width:520px){.jit-form::before{margin:-22px -22px 22px;}}
+  .jit-info-row .v a:hover{color:var(--brand-green);}
+
+  /* Footer call to action */
+  .jit-foot-cta{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding-top:64px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .jit-foot-cta .kicker-light{font-size:11.5px;letter-spacing:.16em;color:var(--brand-gold);font-weight:700;margin-bottom:10px;}
+  .jit-root .jit-foot-cta h3{color:#fff;font-size:clamp(2rem,3.6vw,3rem);line-height:1.05;}
+  .jit-foot-cta-actions{display:flex;gap:12px;flex-wrap:wrap;}
+
+  /* Full-screen image viewer */
+  .jit-lightbox{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:rgba(4,22,13,.96);color:#fff;animation:lbIn .35s ease;}
+  @keyframes lbIn{from{opacity:0;}to{opacity:1;}}
+  .jit-lb-top{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;}
+  .jit-lb-count{font-family:var(--serif);font-size:20px;font-weight:600;}
+  .jit-lb-close{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer;}
+  .jit-lb-close:hover{background:rgba(255,255,255,.12);}
+  .jit-lb-stage{flex:1;min-height:0;display:flex;align-items:center;gap:16px;padding:0 24px;}
+  .jit-lb-figure{flex:1;min-width:0;height:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:lbFig .5s var(--ease-lux);}
+  @keyframes lbFig{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:none;}}
+  .jit-lb-figure img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.5);background:#0B2A1A;min-width:min(60vw,700px);min-height:min(40vh,380px);}
+  .jit-lb-figure figcaption{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;justify-content:center;font-size:14px;}
+  .jit-lb-figure figcaption span{font-size:12px;color:rgba(255,255,255,.6);}
+  .jit-lb-arrow{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;transition:background .25s ease,color .25s ease;}
+  .jit-lb-arrow:hover{background:var(--brand-gold);border-color:var(--brand-gold);color:var(--brand-green-dark);}
+  .jit-lb-thumbs{display:flex;justify-content:center;gap:10px;padding:16px 24px 22px;overflow-x:auto;}
+  .jit-lb-thumbs button{flex:none;width:84px;height:56px;padding:0;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#123A26;cursor:pointer;opacity:.55;transition:opacity .25s ease,border-color .25s ease;}
+  .jit-lb-thumbs button.is-active,.jit-lb-thumbs button:hover{opacity:1;border-color:var(--brand-gold);}
+  .jit-lb-thumbs img{width:100%;height:100%;object-fit:cover;display:block;}
+  .jit-lightbox button:focus-visible{outline:2px solid var(--brand-gold);outline-offset:3px;}
+  @media(max-width:640px){
+    .jit-lb-stage{padding:0 8px;gap:6px;}
+    .jit-lb-arrow{width:40px;height:40px;position:absolute;bottom:96px;}
+    .jit-lb-arrow.prev{left:16px;}.jit-lb-arrow.next{right:16px;}
+    .jit-lb-figure img{min-width:0;min-height:0;}
+    .jit-lb-thumbs button{width:64px;height:44px;}
+  }
+
+  /* Reduced motion: keep everything, drop the movement */
+  @media(prefers-reduced-motion:reduce){
+    .jit-root [data-reveal],.jit-root [data-reveal="mask"]{opacity:1 !important;transform:none !important;transition:none !important;}
+    .jit-root [data-reveal="mask"]::after{display:none;}
+    .jit-root [data-reveal="mask"] .jit-photo{transform:none !important;}
+    .jit-hero-slide{transition:opacity .4s linear;}
+    .jit-hero-slide img{animation:none !important;}
+    .jit-hero-dot.is-active span{animation:none;width:100%;}
+    .jit-steps::after{transform:scaleX(1);transition:none;}
+    .jit-caption-in,.jit-lightbox,.jit-lb-figure,.jit-mobile-menu.open{animation:none;}
+    .jit-testi-slide{transition:none;}
+    .jit-root .jit-btn-gold::after{display:none;}
   }
 `;
 
@@ -233,28 +626,28 @@ window.addEventListener('popstate', scrollToCurrentHash);
 requestAnimationFrame(scrollToCurrentHash);
 
 const SUBPAGE_STYLE = `
-  :root{--ink:#0E2219;--pine:#06301F;--paper:#FFFFFF;--paper-2:#F2F7F4;--gold:#007D43;--gold-deep:#00602F;--line:#DCE8E1;--muted:#556B60;}
-  *{box-sizing:border-box;} body{margin:0;font-family:'Manrope',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;}
-  h1,h2,h3{font-family:'Outfit',sans-serif;color:var(--pine);margin:0;font-weight:500;}
+  :root{--ink:#172B22;--pine:#093B24;--paper:#FFFFFF;--paper-2:#EFF6F1;--gold:#10532A;--gold-deep:#093B24;--accent:#E8AE2C;--line:#DFE8E2;--muted:#64748B;}
+  *{box-sizing:border-box;} body{margin:0;font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;}
+  h1,h2,h3{font-family:'Manrope',sans-serif;color:var(--pine);margin:0;font-weight:500;}
   a{color:inherit;text-decoration:none;}
   .wrap{max-width:900px;margin:0 auto;padding:0 28px;}
   header.top{background:var(--paper);border-bottom:1px solid var(--line);}
   .toprow{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
-  .brand{display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-size:17px;color:var(--pine);font-weight:600;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Manrope',sans-serif;font-size:17px;color:var(--pine);font-weight:600;}
   .back{font-size:13.5px;font-weight:600;color:var(--pine);border:1px solid var(--line);padding:8px 14px;border-radius:3px;}
   .hero{background:var(--pine);color:var(--paper);padding:56px 0 44px;}
-  .kicker{font-size:12.5px;color:#7BE0AC;font-weight:600;letter-spacing:.02em;margin-bottom:10px;}
+  .kicker{font-size:12.5px;color:#E8AE2C;font-weight:600;letter-spacing:.02em;margin-bottom:10px;}
   .hero h1{color:var(--paper);font-size:clamp(1.7rem,3.4vw,2.4rem);max-width:22ch;}
   .hero p{color:#E2EEE8;margin-top:14px;font-size:15.5px;max-width:60ch;}
   main{padding:48px 0 64px;}
-  .section-note{background:var(--paper-2);border-left:3px solid var(--gold);padding:16px 20px;font-size:13.5px;color:var(--muted);margin-bottom:32px;}
-  .internal-note{background:#EAF5FC;border:1px solid #A9D5F2;padding:18px 20px;font-size:13.5px;color:#0B4A73;margin-bottom:28px;}
+  .section-note{background:var(--paper-2);border-left:3px solid var(--accent);padding:16px 20px;font-size:13.5px;color:var(--muted);margin-bottom:32px;}
+  .internal-note{background:#FFF8E6;border:1px solid #F0D48A;padding:18px 20px;font-size:13.5px;color:#6B4E0A;margin-bottom:28px;}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px;}
   @media(max-width:640px){.grid{grid-template-columns:1fr;}}
   .card{border:1px solid var(--line);padding:20px;background:var(--paper);}
   .card h3{font-size:15.5px;margin-bottom:8px;} .card p{font-size:13.5px;color:var(--muted);margin:0;}
   .cta{margin-top:40px;padding:28px;background:var(--paper-2);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;}
-  .cta p{margin:0;font-size:14.5px;} .btnx{display:inline-flex;padding:11px 22px;background:var(--gold);color:#fff;font-weight:600;font-size:13.5px;border-radius:3px;}
+  .cta p{margin:0;font-size:14.5px;} .btnx{display:inline-flex;padding:11px 22px;background:var(--accent);color:var(--pine);font-weight:700;font-size:13.5px;border-radius:6px;}
   footer{border-top:1px solid var(--line);padding:22px 0;font-size:12px;color:var(--muted);}
 `;
 
@@ -366,7 +759,7 @@ function buildSubpageHtml(slug){
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${d.title} — Jigyasa Group Of Companies</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>${SUBPAGE_STYLE}</style></head>
 <body>
 <header class="top"><div class="wrap toprow">
@@ -418,17 +811,158 @@ const IconWall = () => (<svg viewBox="0 0 24 24" strokeWidth="1.6" fill="none" w
 const IconDrop = () => (<svg viewBox="0 0 24 24" strokeWidth="1.6" fill="none" width="26" height="26"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>);
 const IconLamp = () => (<svg viewBox="0 0 24 24" strokeWidth="1.6" fill="none" width="26" height="26"><path d="M12 3v3"/><path d="M8 6h8l-1.5 5h-5z"/><path d="M12 11v10"/><path d="M8 21h8"/></svg>);
 const IconGate = () => (<svg viewBox="0 0 24 24" strokeWidth="1.6" fill="none" width="26" height="26"><path d="M4 20V6l8-3 8 3v14"/><path d="M4 20h16"/><path d="M9 20v-6h6v6"/></svg>);
-const IconQuote = () => (<svg viewBox="0 0 32 24" width="34" height="26" fill="none"><path d="M9 2C4.6 4.4 2 8.2 2 12.6 2 16.5 4.6 19 8 19c2.8 0 5-2.1 5-4.9 0-2.6-1.9-4.5-4.4-4.5-.4 0-.8.1-1.1.2C8 7 10.2 4.6 13 3.1L9 2z" fill="#007D43"/><path d="M24 2c-4.4 2.4-7 6.2-7 10.6 0 3.9 2.6 6.4 6 6.4 2.8 0 5-2.1 5-4.9 0-2.6-1.9-4.5-4.4-4.5-.4 0-.8.1-1.1.2-.5-2.8 1.7-5.2 4.5-6.7L24 2z" fill="#007D43"/></svg>);
+const IconQuote = () => (<svg viewBox="0 0 32 24" width="34" height="26" fill="none"><path d="M9 2C4.6 4.4 2 8.2 2 12.6 2 16.5 4.6 19 8 19c2.8 0 5-2.1 5-4.9 0-2.6-1.9-4.5-4.4-4.5-.4 0-.8.1-1.1.2C8 7 10.2 4.6 13 3.1L9 2z" fill="#10532A"/><path d="M24 2c-4.4 2.4-7 6.2-7 10.6 0 3.9 2.6 6.4 6 6.4 2.8 0 5-2.1 5-4.9 0-2.6-1.9-4.5-4.4-4.5-.4 0-.8.1-1.1.2-.5-2.8 1.7-5.2 4.5-6.7L24 2z" fill="#10532A"/></svg>);
 
 function WaveDivider({to}){
   return (
     <svg className="jit-wave" viewBox="0 0 1200 84" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,30 C260,96 620,80 1200,4 L1200,22 C700,92 300,100 0,48 Z" fill="#007D43"/>
-      <path d="M0,54 C300,104 700,94 1200,28 L1200,42 C720,102 320,108 0,66 Z" fill="#0084D6"/>
+      <path d="M0,30 C260,96 620,80 1200,4 L1200,22 C700,92 300,100 0,48 Z" fill="#10532A"/>
+      <path d="M0,54 C300,104 700,94 1200,28 L1200,42 C720,102 320,108 0,66 Z" fill="#E8AE2C"/>
       <path d="M0,66 C320,108 720,102 1200,42 L1200,84 L0,84 Z" fill={to}/>
     </svg>
   );
 }
+
+/* ---------- Motion helpers (public website only) ---------- */
+function prefersReducedMotion(){
+  return typeof window!=="undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function unsplash(id,w){ return `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`; }
+function unsplashSet(id){ return [640,960,1400,2000].map(w=>`${unsplash(id,w)} ${w}w`).join(", "); }
+
+// Adds .is-in to [data-reveal] elements as they scroll into view.
+function useScrollReveal(){
+  useEffect(()=>{
+    const els=Array.from(document.querySelectorAll(".jit-root [data-reveal]"));
+    if(prefersReducedMotion() || !("IntersectionObserver" in window)){ els.forEach(el=>el.classList.add("is-in")); return; }
+    const io=new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    },{rootMargin:"0px 0px -8% 0px",threshold:0.12});
+    els.forEach(el=>io.observe(el));
+    return ()=>io.disconnect();
+  },[]);
+}
+
+// Gentle vertical drift for images marked [data-parallax]; only while on screen.
+function useParallax(){
+  useEffect(()=>{
+    if(prefersReducedMotion()) return;
+    const els=Array.from(document.querySelectorAll(".jit-root [data-parallax]"));
+    let raf=0;
+    const update=()=>{
+      raf=0;
+      const vh=window.innerHeight;
+      els.forEach(el=>{
+        const box=(el.parentElement||el).getBoundingClientRect();
+        if(box.bottom<-100 || box.top>vh+100) return;
+        const p=(box.top+box.height/2-vh/2)/vh;
+        const amt=Number(el.dataset.parallax)||36;
+        el.style.transform=`translate3d(0,${(-p*amt).toFixed(1)}px,0) scale(1.14)`;
+      });
+    };
+    const onScroll=()=>{ if(!raf) raf=requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",onScroll);
+    return ()=>{ window.removeEventListener("scroll",onScroll); window.removeEventListener("resize",onScroll); if(raf) cancelAnimationFrame(raf); };
+  },[]);
+}
+
+// Counts up to an existing figure once it is visible.
+function CountUp({to,suffix=""}){
+  const ref=useRef(null);
+  const [val,setVal]=useState(()=>prefersReducedMotion()?to:0);
+  useEffect(()=>{
+    if(prefersReducedMotion() || !("IntersectionObserver" in window)){ setVal(to); return; }
+    let raf=0;
+    const io=new IntersectionObserver(([en])=>{
+      if(!en.isIntersecting) return;
+      io.disconnect();
+      const start=performance.now(), dur=1500;
+      const tick=(t)=>{ const k=Math.min(1,(t-start)/dur); setVal(Math.round(to*(1-Math.pow(1-k,3)))); if(k<1) raf=requestAnimationFrame(tick); };
+      raf=requestAnimationFrame(tick);
+    },{threshold:0.4});
+    if(ref.current) io.observe(ref.current);
+    return ()=>{ io.disconnect(); if(raf) cancelAnimationFrame(raf); };
+  },[to]);
+  return <span ref={ref}>{val}{suffix}</span>;
+}
+
+// Swipe left/right on touch screens.
+function useSwipe(onPrev,onNext){
+  const start=useRef(null);
+  return {
+    onTouchStart:(e)=>{ const t=e.touches[0]; start.current={x:t.clientX,y:t.clientY}; },
+    onTouchEnd:(e)=>{
+      if(!start.current) return;
+      const t=e.changedTouches[0], dx=t.clientX-start.current.x, dy=t.clientY-start.current.y;
+      start.current=null;
+      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.3){ dx<0?onNext():onPrev(); }
+    }
+  };
+}
+
+const IconChevron = ({dir="right"}) => (<svg className="jit-i" viewBox="0 0 24 24" strokeWidth="1.8" style={{transform:dir==="left"?"scaleX(-1)":"none"}}><path d="M9 5l7 7-7 7"/></svg>);
+const IconExpand = () => (<svg className="jit-i" viewBox="0 0 24 24" strokeWidth="1.7"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>);
+const IconPause = () => (<svg className="jit-i" viewBox="0 0 24 24" strokeWidth="1.8"><path d="M9 5v14M15 5v14"/></svg>);
+const IconPlay = () => (<svg className="jit-i" viewBox="0 0 24 24" strokeWidth="1.8"><path d="M8 5l11 7-11 7z"/></svg>);
+
+/* ---------- Full-screen image viewer ---------- */
+function Lightbox({images,index,onClose,onIndex}){
+  const n=images.length;
+  const go=useCallback((d)=>onIndex((index+d+n)%n),[index,n,onIndex]);
+  const swipe=useSwipe(()=>go(-1),()=>go(1));
+  const closeRef=useRef(null);
+  useEffect(()=>{
+    const onKey=(e)=>{ if(e.key==="Escape") onClose(); else if(e.key==="ArrowRight") go(1); else if(e.key==="ArrowLeft") go(-1); };
+    document.addEventListener("keydown",onKey);
+    const prevOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    if(closeRef.current) closeRef.current.focus();
+    return ()=>{ document.removeEventListener("keydown",onKey); document.body.style.overflow=prevOverflow; };
+  },[go,onClose]);
+  const img=images[index];
+  return (
+    <div className="jit-lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" onClick={(e)=>{ if(e.target===e.currentTarget) onClose(); }}>
+      <div className="jit-lb-top">
+        <span className="jit-lb-count">{String(index+1).padStart(2,"0")} / {String(n).padStart(2,"0")}</span>
+        <button ref={closeRef} className="jit-lb-close" onClick={onClose} aria-label="Close image viewer"><IconClose/></button>
+      </div>
+      <div className="jit-lb-stage" {...swipe}>
+        <button className="jit-lb-arrow prev" onClick={()=>go(-1)} aria-label="Previous image"><IconChevron dir="left"/></button>
+        <figure key={index} className="jit-lb-figure">
+          <img src={img.full} alt={img.alt}/>
+          <figcaption><b>{img.title}</b>{img.note && <span>{img.note}</span>}</figcaption>
+        </figure>
+        <button className="jit-lb-arrow next" onClick={()=>go(1)} aria-label="Next image"><IconChevron/></button>
+      </div>
+      <div className="jit-lb-thumbs">
+        {images.map((im,i)=>(
+          <button key={i} className={i===index?"is-active":""} onClick={()=>onIndex(i)} aria-label={`Show image ${i+1}: ${im.title}`}>
+            <img src={im.thumb} alt="" loading="lazy" onError={(e)=>{e.currentTarget.style.visibility="hidden";}}/>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function useLightbox(){
+  const [state,setState]=useState(null);
+  const lastFocus=useRef(null);
+  const open=useCallback((images,i)=>{ lastFocus.current=document.activeElement; setState({images,index:i}); },[]);
+  const close=useCallback(()=>{ setState(null); if(lastFocus.current && lastFocus.current.focus) lastFocus.current.focus(); },[]);
+  const setIndex=useCallback((i)=>setState(s=>s?{...s,index:i}:s),[]);
+  const node = state ? <Lightbox images={state.images} index={state.index} onClose={close} onIndex={setIndex}/> : null;
+  return [open,node];
+}
+
+/* ---------- Sections ---------- */
+const GALLERY = [
+  {id:"1690065587467-d0e0f6d778de", alt:"Paved walkway lined with trees", title:"Paved, tree-lined walkways"},
+  {id:"1782027405450-2a40c287c13b", alt:"Wide tree-lined road", title:"Wide internal roads"},
+  {id:"1494380982332-dfc36fbfece6", alt:"Aerial view of homes along a planned street", title:"Planned streets and plots"},
+].map(g=>({...g, full:unsplash(g.id,2000), thumb:unsplash(g.id,240), note:"Representative image"}));
 
 function Amenities(){
   const items=[
@@ -439,38 +973,68 @@ function Amenities(){
     {icon:<IconLamp/>, t:"Street lighting", d:"Lit internal roads across every developed block."},
     {icon:<IconWall/>, t:"Individual plot demarcation", d:"Each plot is pillar-marked on ground, matching the approved map."},
   ];
+  const [openViewer,viewer]=useLightbox();
+  const sizes=["(max-width:900px) 100vw, 640px","(max-width:900px) 50vw, 420px","(max-width:900px) 50vw, 420px"];
   return (
     <section className="jit-section jit-amenities">
       <div className="jit-wrap">
-        <div className="jit-section-head">
-          <div className="kicker">MASTER PLAN</div>
-          <h2>What's built before a plot is ever sold</h2>
-          <p>These aren't add-ons promised for later — they're part of the layout every site is approved with.</p>
+        <div className="jit-section-head jit-head-split">
+          <div data-reveal>
+            <div className="kicker">MASTER PLAN</div>
+            <h2>What's built before a plot is ever sold</h2>
+          </div>
+          <p data-reveal style={{"--d":".1s"}}>These aren't add-ons promised for later — they're part of the layout every site is approved with.</p>
         </div>
         <div className="jit-gallery">
-          <div className="jit-frame jit-slant"><img className="jit-photo" src="https://images.unsplash.com/photo-1690065587467-d0e0f6d778de?w=900&q=75&auto=format&fit=crop" alt="Paved walkway lined with trees" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
-          <div className="jit-frame"><img className="jit-photo" src="https://images.unsplash.com/photo-1782027405450-2a40c287c13b?w=700&q=75&auto=format&fit=crop" alt="Wide tree-lined road" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
-          <div className="jit-frame"><img className="jit-photo" src="https://images.unsplash.com/photo-1494380982332-dfc36fbfece6?w=700&q=75&auto=format&fit=crop" alt="Aerial view of homes along a planned street" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
+          {GALLERY.map((g,i)=>(
+            <div className="jit-mask" data-reveal="mask" style={{"--d":`${i*0.12}s`}} key={g.id}>
+              <button type="button" className={`jit-frame jit-gallery-item ${i===0?"jit-slant":""}`} onClick={()=>openViewer(GALLERY,i)} aria-label={`View ${g.title} full screen`}>
+                <img className="jit-photo" src={unsplash(g.id,i===0?960:700)} srcSet={unsplashSet(g.id)} sizes={sizes[i]} alt={g.alt} loading="lazy" decoding="async" onError={(e)=>{e.currentTarget.style.display="none";}}/>
+                <span className="jit-gallery-cap"><span>{g.title}</span><IconExpand/></span>
+              </button>
+            </div>
+          ))}
         </div>
         <div className="jit-amen-grid">
           {items.map((it,i)=>(
-            <div className="jit-amen" key={i}>
+            <div className="jit-amen" key={i} data-reveal style={{"--d":`${(i%3)*0.08}s`}}>
               <div className="jit-amen-badge">{it.icon}</div>
               <div><h4>{it.t}</h4><p>{it.d}</p></div>
             </div>
           ))}
         </div>
       </div>
+      {viewer}
     </section>
   );
 }
 
 function Nav(){
   const [open,setOpen]=useState(false);
+  const [solid,setSolid]=useState(false);
+  const [active,setActive]=useState("");
   const links=[["#projects","Projects"],["#process","How It Works"],["#why","Why Us"],["#partner","Partner With Us"],["#contact","Contact"]];
+  useEffect(()=>{
+    const onScroll=()=>setSolid(window.scrollY>48);
+    onScroll();
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return ()=>window.removeEventListener("scroll",onScroll);
+  },[]);
+  useEffect(()=>{
+    if(!("IntersectionObserver" in window)) return;
+    const ids=["projects","process","why","partner","contact"];
+    const io=new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{ if(en.isIntersecting) setActive("#"+en.target.id); });
+    },{rootMargin:"-45% 0px -50% 0px"});
+    ids.forEach(id=>{ const el=document.getElementById(id); if(el) io.observe(el); });
+    const top=document.getElementById("top");
+    const ioTop=new IntersectionObserver(([en])=>{ if(en.isIntersecting) setActive(""); },{rootMargin:"0px 0px -60% 0px"});
+    if(top) ioTop.observe(top);
+    return ()=>{ io.disconnect(); ioTop.disconnect(); };
+  },[]);
   return (
     <>
-    <nav className="jit-nav">
+    <nav className={`jit-nav ${solid||open?"is-solid":"is-top"}`}>
       <div className="jit-wrap jit-navrow">
         <a href="#top" className="jit-brand" onClick={(e)=>scrollToId(e,'#top')}>
           <img className="jit-brand-logo" src="/assets/jigyasa-logo-mark.png" alt="Jigyasa Group logo"/>
@@ -479,12 +1043,12 @@ function Nav(){
             <span className="tag">Jigyasa Infra Pvt Ltd</span>
           </span>
         </a>
-        <div className="jit-navlinks">{links.map(([href,label])=><a key={href} href={href} onClick={(e)=>scrollToId(e,href)}>{label}</a>)}</div>
+        <div className="jit-navlinks">{links.map(([href,label])=><a key={href} href={href} className={active===href?"is-active":""} aria-current={active===href?"true":undefined} onClick={(e)=>scrollToId(e,href)}>{label}</a>)}</div>
         <div className="jit-navcta">
           <a className="jit-navphone" href="tel:+919336081002"><IconPhone/><span>+91 93360 81002</span></a>
           <a className="jit-btn jit-btn-gold" href="#contact" onClick={(e)=>scrollToId(e,'#contact')}>Book a Site Visit</a>
           <a className="jit-btn jit-btn-outline" href="/software">Login</a>
-          <button className="jit-menu-toggle" aria-label="Toggle menu" onClick={()=>setOpen(!open)}>{open?<IconClose/>:<IconMenu/>}</button>
+          <button className="jit-menu-toggle" aria-label="Toggle menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<IconClose/>:<IconMenu/>}</button>
         </div>
       </div>
       <div className={`jit-mobile-menu jit-wrap ${open?'open':''}`}>
@@ -497,29 +1061,100 @@ function Nav(){
   );
 }
 
+const HERO_SLIDES = [
+  {src:"/assets/hero-construction-building.png", alt:"Residential tower under construction at dusk", caption:"Construction in progress", pos:"68% center", local:true},
+  {id:"1494380982332-dfc36fbfece6", alt:"Aerial view of homes along a planned street", caption:"Planned streets and plots", pos:"center"},
+  {id:"1782027405450-2a40c287c13b", alt:"Wide tree-lined road", caption:"Wide internal roads", pos:"center"},
+  {id:"1668911495278-487418f8f72d", alt:"Modern two-storey home with a green front lawn", caption:"Homes on developed plots", pos:"center"},
+];
+const HERO_INTERVAL = 7000;
+
 function Hero(){
+  const n=HERO_SLIDES.length;
+  const [idx,setIdx]=useState(0);
+  const [prev,setPrev]=useState(-1);
+  const [loaded,setLoaded]=useState(()=>new Set([0,1]));
+  const [userPaused,setUserPaused]=useState(()=>prefersReducedMotion());
+  const [visible,setVisible]=useState(true);
+  const [docVisible,setDocVisible]=useState(true);
+  const ref=useRef(null);
+  const playing=!userPaused && visible && docVisible;
+
+  const idxRef=useRef(0);
+  const goTo=useCallback((next)=>{
+    const target=((next%n)+n)%n, cur=idxRef.current;
+    if(target===cur) return;
+    idxRef.current=target;
+    setPrev(cur);
+    setIdx(target);
+    setLoaded(s=>{ if(s.has(target) && s.has((target+1)%n)) return s; const t=new Set(s); t.add(target); t.add((target+1)%n); return t; });
+  },[n]);
+  const step=useCallback((d)=>goTo(idxRef.current+d),[goTo]);
+
+  useEffect(()=>{ if(!playing) return; const t=setTimeout(()=>step(1),HERO_INTERVAL); return ()=>clearTimeout(t); },[idx,playing,step]);
+  useEffect(()=>{
+    const onVis=()=>setDocVisible(!document.hidden);
+    document.addEventListener("visibilitychange",onVis);
+    let io;
+    if("IntersectionObserver" in window && ref.current){ io=new IntersectionObserver(([en])=>setVisible(en.isIntersecting),{threshold:0.15}); io.observe(ref.current); }
+    return ()=>{ document.removeEventListener("visibilitychange",onVis); if(io) io.disconnect(); };
+  },[]);
+  const swipe=useSwipe(()=>step(-1),()=>step(1));
+  const cur=HERO_SLIDES[idx];
+
   return (
-    <header className="jit-hero" id="top">
+    <header className={`jit-hero ${playing?"":"is-paused"}`} id="top" ref={ref} aria-roledescription="carousel" aria-label="Featured photographs" {...swipe}>
+      <div className="jit-hero-slides">
+        {HERO_SLIDES.map((s,i)=>(
+          <div key={i} className={`jit-hero-slide kb-${i%2} ${i===idx?"is-active":""} ${i===prev?"is-prev":""}`} aria-hidden={i!==idx}>
+            {loaded.has(i) && (
+              s.local
+                ? <img src={s.src} alt={s.alt} style={{objectPosition:s.pos}} fetchpriority={i===0?"high":"auto"} decoding="async"/>
+                : <img src={unsplash(s.id,1600)} srcSet={unsplashSet(s.id)} sizes="100vw" alt={s.alt} style={{objectPosition:s.pos}} decoding="async" onError={(e)=>{e.currentTarget.style.display="none";}}/>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="jit-hero-shade" aria-hidden="true"/>
       <div className="jit-wrap jit-hero-grid">
         <div>
           <div className="jit-hero-kicker jit-rise">A LUCKNOW-BASED REAL ESTATE DEVELOPER</div>
-          <h1 className="jit-rise" style={{animationDelay:'.05s'}}>Land, planned <em>properly.</em></h1>
-          <p className="jit-hero-sub jit-rise" style={{animationDelay:'.1s'}}>
+          <h1 className="jit-rise jit-hero-title" style={{animationDelay:'.08s'}}><span>Land, planned</span> <em>properly.</em></h1>
+          <p className="jit-hero-sub jit-rise" style={{animationDelay:'.18s'}}>
             Jigyasa Group Of Companies develops fully-documented residential plots across Lucknow —
             every site surveyed, every payment tracked, every registry followed through to possession.
           </p>
-          <div className="jit-hero-actions jit-rise" style={{animationDelay:'.18s'}}>
+          <div className="jit-hero-actions jit-rise" style={{animationDelay:'.28s'}}>
             <a className="jit-btn jit-btn-gold" href="#contact" onClick={(e)=>scrollToId(e,'#contact')}>Book a Site Visit</a>
             <a className="jit-btn jit-btn-ghost-light" href="#projects" onClick={(e)=>scrollToId(e,'#projects')}>View Current Sites</a>
           </div>
-          <div className="jit-hero-stats jit-rise" style={{animationDelay:'.25s'}}>
-            <div className="jit-hero-stat"><div className="num">9+</div><div className="lbl">Sites developed</div></div>
-            <div className="jit-hero-stat"><div className="num">500+</div><div className="lbl">Families settled</div></div>
+          <div className="jit-hero-stats jit-rise" style={{animationDelay:'.38s'}}>
+            <div className="jit-hero-stat"><div className="num"><CountUp to={9} suffix="+"/></div><div className="lbl">Sites developed</div></div>
+            <div className="jit-hero-stat"><div className="num"><CountUp to={500} suffix="+"/></div><div className="lbl">Families settled</div></div>
             <div className="jit-hero-stat"><div className="num">2015</div><div className="lbl">ISO 9001 certified</div></div>
           </div>
         </div>
       </div>
-      <WaveDivider to="#F2F7F4"/>
+      <div className="jit-hero-bar">
+        <div className="jit-wrap jit-hero-bar-row">
+          <div className="jit-hero-caption" aria-live="polite">
+            <span key={idx} className="jit-caption-in">{cur.caption}{!cur.local && <em> · Representative image</em>}</span>
+          </div>
+          <div className="jit-hero-controls">
+            <span className="jit-hero-count">{String(idx+1).padStart(2,"0")}<i>/</i>{String(n).padStart(2,"0")}</span>
+            <div className="jit-hero-dots">
+              {HERO_SLIDES.map((s,i)=>(
+                <button key={i} className={`jit-hero-dot ${i===idx?"is-active":""} ${i<idx?"is-done":""}`} onClick={()=>goTo(i)} aria-label={`Show slide ${i+1}: ${s.caption}`} aria-current={i===idx?"true":undefined}>
+                  <span key={i===idx?`a${idx}`:"x"} style={{animationDuration:`${HERO_INTERVAL}ms`}}/>
+                </button>
+              ))}
+            </div>
+            <button className="jit-hero-btn" onClick={()=>step(-1)} aria-label="Previous slide"><IconChevron dir="left"/></button>
+            <button className="jit-hero-btn" onClick={()=>step(1)} aria-label="Next slide"><IconChevron/></button>
+            <button className="jit-hero-btn" onClick={()=>setUserPaused(p=>!p)} aria-label={userPaused?"Play slideshow":"Pause slideshow"}>{userPaused?<IconPlay/>:<IconPause/>}</button>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }
@@ -529,8 +1164,10 @@ function About(){
     <section className="jit-section jit-about">
       <div className="jit-wrap jit-about-grid">
         <div className="jit-about-media">
-          <div className="jit-frame jit-slant"><img className="jit-photo" src="https://images.unsplash.com/photo-1668911495278-487418f8f72d?w=1000&q=75&auto=format&fit=crop" alt="Modern two-storey home with a green front lawn" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
-        <div className="jit-about-badge">
+          <div className="jit-mask" data-reveal="mask">
+            <div className="jit-frame jit-slant"><img className="jit-photo" data-parallax="34" src={unsplash("1668911495278-487418f8f72d",1000)} srcSet={unsplashSet("1668911495278-487418f8f72d")} sizes="(max-width:900px) 100vw, 560px" alt="Modern two-storey home with a green front lawn" loading="lazy" decoding="async" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
+          </div>
+        <div className="jit-about-badge" data-reveal style={{"--d":".25s"}}>
           <div className="row"><span className="k">Entity</span><span className="v">Jigyasa Group Of Companies</span></div>
           <div className="row"><span className="k">Certification</span><span className="v">ISO 9001:2015</span></div>
           <div className="row"><span className="k">Head Office</span><span className="v">Telibagh, Lucknow</span></div>
@@ -538,13 +1175,13 @@ function About(){
         </div>
         </div>
         <div className="jit-about-copy">
-          <div className="jit-section-head" style={{marginBottom:'18px'}}>
+          <div className="jit-section-head" style={{marginBottom:'18px'}} data-reveal>
             <div className="kicker">ABOUT US</div>
             <h2>A developer, not just a seller of land</h2>
           </div>
-          <p>We plan sites the way a township should be planned first: surveyed layouts, marked plot boundaries,
+          <p data-reveal style={{"--d":".1s"}}>We plan sites the way a township should be planned first: surveyed layouts, marked plot boundaries,
           and infrastructure that's committed to on paper before a single plot is sold.</p>
-          <p>Every buyer's file is tracked from booking to possession — payments, cheque clearance, PLC charges
+          <p data-reveal style={{"--d":".18s"}}>Every buyer's file is tracked from booking to possession — payments, cheque clearance, PLC charges
           and registry status are all logged against the plot, not lost in a filing cabinet.</p>
         </div>
       </div>
@@ -571,37 +1208,50 @@ function Swatch({pattern, color}){
 
 function Projects(){
   const data=[
-    {name:"Vrindavan Yojna", loc:"Telibagh, Lucknow", status:"Booking Open", color:"var(--gold)", swatchColor:"#007D43", photo:"1774697443203-0f54409d1613", pattern:[1,1,0,1,0,1,1,0,1,0], size:"1000–2400 sq ft", price:"₹11.5L onwards", plots:"180 plots"},
-    {name:"Krishna Vihar Extension", loc:"Sultanpur Road, Lucknow", status:"Registry in Progress", color:"var(--pine)", swatchColor:"#0067A8", photo:"1666004095305-300183c896ed", pattern:[1,0,1,1,0,0,1,1,0,1], size:"1200–3000 sq ft", price:"₹14L onwards", plots:"110 plots"},
-    {name:"Ganga Residency", loc:"Amausi, Lucknow", status:"Possession Ready", color:"var(--clay)", swatchColor:"#06301F", photo:"1647579350413-a6ada4e480ed", pattern:[1,1,1,0,1,0,1,0,1,1], size:"1500 sq ft (fixed)", price:"₹18L onwards", plots:"64 plots"},
+    {name:"Vrindavan Yojna", loc:"Telibagh, Lucknow", status:"Booking Open", color:"var(--gold)", swatchColor:"#10532A", photo:"1774697443203-0f54409d1613", pattern:[1,1,0,1,0,1,1,0,1,0], size:"1000–2400 sq ft", price:"₹11.5L onwards", plots:"180 plots"},
+    {name:"Krishna Vihar Extension", loc:"Sultanpur Road, Lucknow", status:"Registry in Progress", color:"var(--pine)", swatchColor:"#E8AE2C", photo:"1666004095305-300183c896ed", pattern:[1,0,1,1,0,0,1,1,0,1], size:"1200–3000 sq ft", price:"₹14L onwards", plots:"110 plots"},
+    {name:"Ganga Residency", loc:"Amausi, Lucknow", status:"Possession Ready", color:"var(--clay)", swatchColor:"#093B24", photo:"1647579350413-a6ada4e480ed", pattern:[1,1,1,0,1,0,1,0,1,1], size:"1500 sq ft (fixed)", price:"₹18L onwards", plots:"64 plots"},
   ];
+  const [openViewer,viewer]=useLightbox();
+  const images=data.map(p=>({full:unsplash(p.photo,2000), thumb:unsplash(p.photo,240), alt:`${p.name}, ${p.loc}`, title:`${p.name} — ${p.loc}`, note:"Representative image"}));
   return (
     <section className="jit-section jit-projects" id="projects">
       <div className="jit-wrap">
-        <div className="jit-section-head">
-          <div className="kicker">CURRENT SITES</div>
-          <h2>Where we're developing right now</h2>
-          <p>Every site below is under an active layout plan. Site visits are free — bring your questions.</p>
+        <div className="jit-section-head jit-head-split">
+          <div data-reveal>
+            <div className="kicker">CURRENT SITES</div>
+            <h2>Where we're developing right now</h2>
+          </div>
+          <p data-reveal style={{"--d":".1s"}}>Every site below is under an active layout plan. Site visits are free — bring your questions.</p>
         </div>
-        <div className="jit-projects-grid">
+        <div className="jit-projects-list">
           {data.map((p,i)=>(
-            <div className="jit-proj-card" key={i}>
-              <div className="jit-frame jit-proj-media">
-                <img className="jit-photo" src={`https://images.unsplash.com/photo-${p.photo}?w=800&q=75&auto=format&fit=crop`} alt="" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/>
-                <div className="status" style={{background:p.swatchColor}}>{p.status.toUpperCase()}</div>
-                <span className="jit-proj-note">Representative image</span>
+            <article className={`jit-proj-row ${i%2?"is-flip":""}`} key={i}>
+              <div className="jit-mask" data-reveal="mask">
+                <button type="button" className="jit-frame jit-proj-media" onClick={()=>openViewer(images,i)} aria-label={`View ${p.name} photo full screen`}>
+                  <img className="jit-photo" src={unsplash(p.photo,1100)} srcSet={unsplashSet(p.photo)} sizes="(max-width:900px) 100vw, 680px" alt={`${p.name}, ${p.loc}`} loading="lazy" decoding="async" onError={(e)=>{e.currentTarget.style.display="none";}}/>
+                  <span className="status" style={{background:p.swatchColor}}>{p.status.toUpperCase()}</span>
+                  <span className="jit-proj-note">Representative image</span>
+                  <span className="jit-proj-expand"><IconExpand/></span>
+                </button>
               </div>
-              <div className="jit-proj-body">
-              <div className="jit-proj-title"><h3>{p.name}</h3><Swatch pattern={p.pattern} color={p.swatchColor}/></div>
-              <div className="loc"><IconPin/>{p.loc}</div>
-              <div className="specs"><div><span>Plot size</span><b>{p.size}</b></div><div><span>Starting</span><b>{p.price}</b></div></div>
-              <div className="specs" style={{borderTop:'none',paddingTop:0,marginTop:0}}><div><span>Inventory</span><b>{p.plots}</b></div></div>
-              <a className="plink" href="#contact" onClick={(e)=>scrollToId(e,'#contact')}>Enquire about this site &#8594;</a>
+              <div className="jit-proj-body" data-reveal style={{"--d":".15s"}}>
+                <div className="jit-proj-idx">{String(i+1).padStart(2,"0")}<span>/ {String(data.length).padStart(2,"0")}</span></div>
+                <div className="jit-proj-title"><h3>{p.name}</h3><Swatch pattern={p.pattern} color={p.swatchColor}/></div>
+                <div className="loc"><IconPin/>{p.loc}</div>
+                <dl className="jit-proj-specs">
+                  <div><dt>Plot size</dt><dd>{p.size}</dd></div>
+                  <div><dt>Starting</dt><dd>{p.price}</dd></div>
+                  <div><dt>Inventory</dt><dd>{p.plots}</dd></div>
+                  <div><dt>Status</dt><dd>{p.status}</dd></div>
+                </dl>
+                <a className="plink" href="#contact" onClick={(e)=>scrollToId(e,'#contact')}>Enquire about this site <span aria-hidden="true">&#8594;</span></a>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
+      {viewer}
     </section>
   );
 }
@@ -617,14 +1267,14 @@ function Process(){
   return (
     <section className="jit-section jit-process" id="process">
       <div className="jit-wrap">
-        <div className="jit-section-head">
+        <div className="jit-section-head" data-reveal>
           <div className="kicker">HOW IT WORKS</div>
           <h2>From site visit to possession, in five steps</h2>
           <p>The same sequence our team tracks internally for every buyer — nothing skipped, nothing informal.</p>
         </div>
-        <div className="jit-steps">
+        <div className="jit-steps" data-reveal="line">
           {steps.map((s,i)=>(
-            <div className="jit-step" key={i}>
+            <div className="jit-step" key={i} data-reveal style={{"--d":`${0.15+i*0.12}s`}}>
               <div className="idx">{String(i+1).padStart(2,'0')}</div>
               <h4>{s.t}</h4>
               <p>{s.d}</p>
@@ -645,19 +1295,21 @@ function WhyUs(){
     {icon:<IconUsers/>, t:"An partner & promoter network", d:"Verified brokers mapped to specific sites, so you always know who represents us."},
   ];
   return (
-    <section className="jit-section" id="why">
+    <section className="jit-section jit-why" id="why">
       <div className="jit-wrap jit-why-grid">
         <div>
-          <div className="jit-section-head" style={{marginBottom:0}}>
+          <div className="jit-section-head" style={{marginBottom:0}} data-reveal>
             <div className="kicker">WHY BUYERS CHOOSE US</div>
             <h2>Process, kept honest</h2>
             <p>Most complaints against plot developers come down to one thing: no record of what was promised.</p>
           </div>
-          <div className="jit-frame jit-slant jit-why-media"><img className="jit-photo" src="https://images.unsplash.com/photo-1744782351841-9cc6b86a5add?w=900&q=75&auto=format&fit=crop" alt="Hand holding the keys to a new home" loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
+          <div className="jit-mask" data-reveal="mask">
+            <div className="jit-frame jit-slant jit-why-media"><img className="jit-photo" data-parallax="30" src={unsplash("1744782351841-9cc6b86a5add",900)} srcSet={unsplashSet("1744782351841-9cc6b86a5add")} sizes="(max-width:900px) 100vw, 520px" alt="Hand holding the keys to a new home" loading="lazy" decoding="async" onError={(e)=>{e.currentTarget.style.display="none";}}/></div>
+          </div>
         </div>
         <div className="jit-why-list">
           {items.map((it,i)=>(
-            <div className="jit-why-row" key={i}>
+            <div className="jit-why-row" key={i} data-reveal style={{"--d":`${i*0.08}s`}}>
               <div className="ico">{it.icon}</div>
               <div><h4>{it.t}</h4><p>{it.d}</p></div>
             </div>
@@ -673,15 +1325,15 @@ function Partner(){
   return (
     <section className="jit-section jit-partner" id="partner">
       <div className="jit-wrap jit-partner-grid">
-        <div>
-          <div className="jit-hero-kicker" style={{color:'#7BE0AC'}}>PARTNER WITH US</div>
+        <div data-reveal>
+          <div className="jit-hero-kicker" style={{color:'#E8AE2C'}}>PARTNER WITH US</div>
           <h2>Grow with a developer that pays on record</h2>
           <p>Every partner, promoter and franchise is mapped to specific sites — your payouts are tracked on file.</p>
           <a className="jit-btn jit-btn-gold" href="#contact" onClick={(e)=>scrollToId(e,'#contact')} style={{marginTop:'22px',display:'inline-flex'}}>Apply to Partner</a>
         </div>
         <div>
           {roles.map(([t,d],i)=>(
-            <div className="jit-partner-role" key={i}><b>{t}</b><span style={{maxWidth:'22ch',textAlign:'right',color:'#DCEDE4'}}>{d}</span></div>
+            <div className="jit-partner-role" key={i} data-reveal style={{"--d":`${0.1+i*0.1}s`}}><b>{t}</b><span style={{maxWidth:'22ch',textAlign:'right',color:'#DCEDE4'}}>{d}</span></div>
           ))}
         </div>
       </div>
@@ -695,18 +1347,33 @@ function Testimonials(){
     {q:"The site visit matched exactly what was on paper.", who:"Buyer, Krishna Vihar Extension"},
     {q:"Possession came through faster than I expected.", who:"Buyer, Ganga Residency"},
   ];
+  const n=quotes.length;
+  const [idx,setIdx]=useState(0);
+  const [hold,setHold]=useState(()=>prefersReducedMotion());
+  const step=useCallback((d)=>setIdx(i=>(i+d+n)%n),[n]);
+  useEffect(()=>{ if(hold) return; const t=setTimeout(()=>step(1),6500); return ()=>clearTimeout(t); },[idx,hold,step]);
+  const swipe=useSwipe(()=>step(-1),()=>step(1));
   return (
-    <section className="jit-section">
+    <section className="jit-section jit-testimonials">
       <div className="jit-wrap">
-        <div className="jit-section-head"><div className="kicker">FROM OUR BUYERS</div><h2>What settling in looks like</h2></div>
-        <div className="jit-testi-grid">
-          {quotes.map((t,i)=>(
-            <div className="jit-testi" key={i}>
-              <div className="jit-testi-quote"><IconQuote/></div>
-              <p className="quote">&ldquo;{t.q}&rdquo;</p>
-              <div className="who"><b>{t.who}</b></div>
+        <div className="jit-testi-layout">
+          <div className="jit-section-head" data-reveal><div className="kicker">FROM OUR BUYERS</div><h2>What settling in looks like</h2></div>
+          <div className="jit-testi-stage" data-reveal style={{"--d":".12s"}} onMouseEnter={()=>setHold(true)} onMouseLeave={()=>setHold(prefersReducedMotion())} onFocus={()=>setHold(true)} onBlur={()=>setHold(prefersReducedMotion())} {...swipe} aria-roledescription="carousel" aria-label="Buyer quotes">
+            <div className="jit-testi-quote"><IconQuote/></div>
+            <div className="jit-testi-track">
+              {quotes.map((t,i)=>(
+                <figure className={`jit-testi-slide ${i===idx?"is-active":""}`} key={i} aria-hidden={i!==idx}>
+                  <blockquote className="quote">&ldquo;{t.q}&rdquo;</blockquote>
+                  <figcaption className="who"><b>{t.who}</b></figcaption>
+                </figure>
+              ))}
             </div>
-          ))}
+            <div className="jit-testi-nav">
+              <button onClick={()=>step(-1)} aria-label="Previous quote"><IconChevron dir="left"/></button>
+              <div className="jit-testi-dots">{quotes.map((_,i)=><button key={i} className={i===idx?"is-active":""} onClick={()=>setIdx(i)} aria-label={`Show quote ${i+1}`}/>)}</div>
+              <button onClick={()=>step(1)} aria-label="Next quote"><IconChevron/></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -719,14 +1386,14 @@ function Contact(){
     <section className="jit-section jit-contact" id="contact">
       <div className="jit-wrap jit-contact-grid">
         <div>
-          <div className="jit-section-head" style={{marginBottom:'22px'}}>
+          <div className="jit-section-head" style={{marginBottom:'22px'}} data-reveal>
             <div className="kicker">GET IN TOUCH</div>
             <h2>Plan a site visit this week</h2>
             <p>Open Monday to Saturday. Walk in, or leave your details for a call back.</p>
           </div>
-          <div className="jit-info-row"><div className="ico"><IconPin/></div><div><div className="k">Office Address</div><div className="v">Sector 14/105, Vrindavan Yojan, Telibagh, Lucknow – 226029</div></div></div>
-          <div className="jit-info-row"><div className="ico"><IconPhone/></div><div><div className="k">Call Us</div><div className="v">+91 93360 81002</div></div></div>
-          <div className="jit-map-frame">
+          <div className="jit-info-row" data-reveal style={{"--d":".08s"}}><div className="ico"><IconPin/></div><div><div className="k">Office Address</div><div className="v">Sector 14/105, Vrindavan Yojan, Telibagh, Lucknow – 226029</div></div></div>
+          <div className="jit-info-row" data-reveal style={{"--d":".14s"}}><div className="ico"><IconPhone/></div><div><div className="k">Call Us</div><div className="v"><a href="tel:+919336081002">+91 93360 81002</a></div></div></div>
+          <div className="jit-map-frame" data-reveal style={{"--d":".2s"}}>
             <iframe
               title="Jigyasa Group Of Companies office location"
               src="https://maps.google.com/maps?q=Sector%2014%2F105%20Vrindavan%20Yojan%20Telibagh%20Lucknow%20226029&output=embed"
@@ -735,7 +1402,7 @@ function Contact(){
             ></iframe>
           </div>
         </div>
-        <div className="jit-form">
+        <div className="jit-form" data-reveal style={{"--d":".1s"}}>
           {submitted ? (
             <div><h3>Request received</h3><p className="hint">A coordinator will call you shortly.</p></div>
           ) : (
@@ -760,8 +1427,15 @@ function Contact(){
 function Footer(){
   return (
     <footer className="jit-footer">
+      <div className="jit-wrap jit-foot-cta">
+        <div><div className="kicker-light">SITE VISITS ARE FREE</div><h3>Walk the plot before you decide.</h3></div>
+        <div className="jit-foot-cta-actions">
+          <a className="jit-btn jit-btn-gold" href="#contact" onClick={(e)=>scrollToId(e,'#contact')}>Book a Site Visit</a>
+          <a className="jit-btn jit-btn-ghost-light" href="tel:+919336081002"><IconPhone/>+91 93360 81002</a>
+        </div>
+      </div>
       <div className="jit-wrap jit-foot-grid">
-        <div className="jit-footer-brand"><img className="jit-footer-logo" src="/assets/jigyasa-logo-mark.png" alt="Jigyasa Group logo"/><div><div className="fname">Jigyasa Group Of Companies</div><p className="desc">ISO 9001:2015 certified plot development, from site layout to registry and possession, based in Lucknow.</p></div></div>
+        <div className="jit-footer-brand"><img className="jit-footer-logo" src="/assets/jigyasa-logo-mark.png" alt="Jigyasa Group logo" loading="lazy"/><div><div className="fname">Jigyasa Group Of Companies</div><p className="desc">ISO 9001:2015 certified plot development, from site layout to registry and possession, based in Lucknow.</p></div></div>
         <div><h5>Company</h5><ul>
           <li><a href="#projects" onClick={(e)=>scrollToId(e,'#projects')}>Current Sites</a></li>
           <li><a href="#process" onClick={(e)=>scrollToId(e,'#process')}>How It Works</a></li>
@@ -780,6 +1454,8 @@ function Footer(){
 }
 
 export default function App(){
+  useScrollReveal();
+  useParallax();
   return (
     <div className="jit-root">
       <style>{styles}</style>

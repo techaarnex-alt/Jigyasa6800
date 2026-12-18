@@ -29,6 +29,8 @@ const files = new Map([
   ["/jigyasa-infratech-website.html", "jigyasa-infratech-website.html"],
   ["/software", "software.html"],
   ["/software.html", "software.html"],
+  ["/aarnex-demo", "aarnex-demo.html"],
+  ["/aarnex-demo.html", "aarnex-demo.html"],
   ["/App.jsx", "App.jsx"],
   ["/assets/jigyasa-logo-mark.png", "assets/jigyasa-logo-mark.png"],
   ["/assets/hero-construction-building.png", "assets/hero-construction-building.png"],
